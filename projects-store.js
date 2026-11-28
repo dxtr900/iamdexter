@@ -3,11 +3,12 @@ window.PortfolioProjects = {
   STORAGE_KEY: 'px-portfolio-projects',
   IDB_NAME: 'px-portfolio',
   IDB_STORE: 'project-images',
-  ASSETS_REV: '5',
+  ASSETS_REV: '6',
   REMOVED_IDS: ['p5'],
   REMOVED_TITLES: ['livegoals', 'live goals'],
 
   DEFAULT_PROJECTS: [
+    { id: 'p13', title: 'Settwell', tags: ['Branding'], src: 'uploads/settwell.jpg' },
     { id: 'p12', title: 'Cupbrd', tags: ['Mobile App', 'UI/UX', 'Development'], src: 'uploads/cupbrd.jpg' },
     { id: 'p1', title: 'DryTripping Travel', tags: ['Travel Marketplace', 'Custom CMS'], src: 'uploads/dtt.png' },
     { id: 'p2', title: 'Mini Muse', tags: ['Shopify Website', 'Branding'], src: 'uploads/minimuse.png' },
@@ -262,7 +263,7 @@ window.PortfolioProjects = {
     if (!list.length) return this.cloneDefaults();
     const titles = new Set(list.map((p) => this.normTitle(p.title)));
     const ids = new Set(list.map((p) => p.id));
-    ['p12', 'p9', 'p10', 'p11'].forEach((id) => {
+    ['p12', 'p13', 'p9', 'p10', 'p11'].forEach((id) => {
       const d = this.defaultById()[id];
       if (!d || ids.has(id) || titles.has(this.normTitle(d.title))) return;
       const record = {
@@ -274,7 +275,7 @@ window.PortfolioProjects = {
         rev: undefined,
         _inlineSrc: '',
       };
-      if (id === 'p12') list.unshift(record);
+      if (id === 'p12' || id === 'p13') list.unshift(record);
       else list.push(record);
     });
     return this.dedupeByTitle(list);
