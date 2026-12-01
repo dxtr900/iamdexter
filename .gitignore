@@ -12,3 +12,5 @@ generated_images/
 .vercel
 
 .env
+.env.*
+!.env.example

@@ -11,10 +11,14 @@
 
   const script = document.createElement('script');
   script.async = true;
-  script.src = `${config.host}/static/array.js`;
+  script.crossOrigin = 'anonymous';
+  // Official PostHog array.js host: eu.i.posthog.com → eu-assets.i.posthog.com
+  script.src = `${String(config.host).replace('.i.posthog.com', '-assets.i.posthog.com')}/static/array.js`;
   script.onload = () => {
     window.posthog.init(config.token, {
       api_host: config.host,
+      person_profiles: 'identified_only',
+      defaults: '2025-05-24',
       capture_exceptions: true,
       logs: {
         serviceName: 'iamdexter-web',
