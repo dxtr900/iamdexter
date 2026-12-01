@@ -70,6 +70,7 @@
   </style>
   <script src="pixel-icons.js"></script>
   <script src="projects-store.js?v=cupbrd"></script>
+  <script defer src="posthog-init.js"></script>
 </helmet>
 
 <div class="admin-wrap">
@@ -184,6 +185,11 @@ class Component extends DCLogic {
     return String(text || '').split(',').map((t) => t.trim()).filter(Boolean);
   }
 
+  capture(event, properties) {
+    window.posthog?.capture?.(event, properties);
+    window.posthogLog?.info?.('portfolio_action', { action_name: event, ...properties });
+  }
+
   markSaved() {
     this.setState({ saveStatus: 'saved' });
     clearTimeout(this._statusTimer);
@@ -226,6 +232,10 @@ class Component extends DCLogic {
     const next = [...this.state.projects];
     [next[idx], next[target]] = [next[target], next[idx]];
     this.persist(next);
+    this.capture('project_reordered', {
+      direction: delta < 0 ? 'up' : 'down',
+      total_projects: next.length,
+    });
   }
 
   addProject() {
@@ -238,6 +248,7 @@ class Component extends DCLogic {
     }];
     const tagsDraft = { ...this.state.tagsDraft, [id]: '' };
     this.persist(next, tagsDraft);
+    this.capture('project_created', { total_projects: next.length });
   }
 
   removeProject(id) {
@@ -246,6 +257,7 @@ class Component extends DCLogic {
     const tagsDraft = { ...this.state.tagsDraft };
     delete tagsDraft[id];
     this.persist(next, tagsDraft);
+    this.capture('project_removed', { total_projects: next.length });
     window.PortfolioProjects.deleteImage(id);
   }
 

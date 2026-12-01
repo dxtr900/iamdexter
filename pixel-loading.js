@@ -9,6 +9,11 @@
 
   let lenis = null;
 
+  function capture(event, properties) {
+    window.posthog?.capture?.(event, properties);
+    window.posthogLog?.info?.('portfolio_action', { action_name: event, ...properties });
+  }
+
   function photoSrc(tile) {
     return tile?.querySelector('img.project-photo, img.about-portrait')?.getAttribute('src') || '';
   }
@@ -536,6 +541,7 @@
         email.focus();
         return;
       }
+      capture('contact_form_submitted');
     });
 
     syncSubmit();
@@ -815,6 +821,9 @@
         panel.classList.toggle('is-active', on);
       });
       moveTo(tab, true);
+      capture('pricing_category_selected', {
+        pricing_category: tab.getAttribute('aria-controls')?.replace('pricing-', '') || 'unknown',
+      });
       document.dispatchEvent(new Event('recs:ready'));
     };
 
@@ -928,6 +937,7 @@
       const trigger = e.target.closest?.('.js-book-call');
       if (trigger) {
         e.preventDefault();
+        capture('calendar_booking_opened');
         openModal();
         return;
       }
