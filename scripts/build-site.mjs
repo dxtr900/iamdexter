@@ -48,7 +48,12 @@ for (const name of await readdir(root)) {
 }
 
 const posthogConfig = {
-  token: process.env.POSTHOG_PROJECT_TOKEN || fileEnv.POSTHOG_PROJECT_TOKEN || '',
+  token:
+    process.env.POSTHOG_PROJECT_TOKEN ||
+    process.env.POSTHOG_PROJECT_API_KEY ||
+    fileEnv.POSTHOG_PROJECT_TOKEN ||
+    fileEnv.POSTHOG_PROJECT_API_KEY ||
+    '',
   host: process.env.POSTHOG_HOST || fileEnv.POSTHOG_HOST || '',
   isProduction: process.env.NODE_ENV === 'production' || process.env.VERCEL_ENV === 'production',
 };
