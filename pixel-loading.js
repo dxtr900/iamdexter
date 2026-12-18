@@ -468,6 +468,7 @@
     const email = form.querySelector('#f-email');
     const message = form.querySelector('#f-msg');
     const submit = form.querySelector('#contact-submit');
+    const status = form.querySelector('#contact-status');
     const wrap = form.querySelector('.t-input-wrap');
     const input = wrap?.querySelector('.t-input');
     if (!name || !email || !message || !submit || !wrap || !input) return;
@@ -475,6 +476,8 @@
     const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     const filled = (el) => el.value.trim().length > 0;
     const emailValid = () => EMAIL_RE.test(email.value.trim());
+    const submitLabel = submit.textContent;
+    let sending = false;
 
     const cs = getComputedStyle(document.documentElement);
     const ms = (token, fb) => {
@@ -484,7 +487,25 @@
 
     function syncSubmit() {
       const ready = filled(name) && filled(email) && filled(message);
-      submit.disabled = !ready;
+      submit.disabled = sending || !ready;
+    }
+
+    function setStatus(kind, text) {
+      if (!status) return;
+      status.hidden = !text;
+      status.textContent = text || '';
+      status.classList.toggle('is-error', kind === 'error');
+      status.classList.toggle('is-success', kind === 'success');
+      status.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+    }
+
+    function setSending(next) {
+      sending = next;
+      submit.textContent = next ? 'Sending…' : submitLabel;
+      name.disabled = next;
+      email.disabled = next;
+      message.disabled = next;
+      syncSubmit();
     }
 
     function clearEmailError() {
@@ -528,20 +549,52 @@
 
     email.addEventListener('input', () => {
       clearEmailError();
+      setStatus('', '');
       syncSubmit();
     });
-    name.addEventListener('input', syncSubmit);
-    message.addEventListener('input', syncSubmit);
+    name.addEventListener('input', () => {
+      setStatus('', '');
+      syncSubmit();
+    });
+    message.addEventListener('input', () => {
+      setStatus('', '');
+      syncSubmit();
+    });
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (submit.disabled) return;
+      if (sending || submit.disabled) return;
       if (!emailValid()) {
         showEmailError();
         email.focus();
         return;
       }
-      capture('contact_form_submitted');
+
+      setSending(true);
+      setStatus('', 'Sending your message…');
+
+      try {
+        const response = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: name.value.trim(),
+            email: email.value.trim(),
+            message: message.value.trim(),
+          }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.ok) throw new Error('send_failed');
+
+        form.reset();
+        clearEmailError();
+        setStatus('success', "Thanks — I'll get back to you soon.");
+        capture('contact_form_submitted');
+      } catch {
+        setStatus('error', "Couldn't send your message. Try again, or email me directly.");
+      } finally {
+        setSending(false);
+      }
     });
 
     syncSubmit();
