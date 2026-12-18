@@ -527,6 +527,10 @@
     .field-req { color:#EF4444; }
     .t-error-msg { margin:8px 0 0; font-family:var(--font-body); font-size:13px; color:#EF4444; }
     .contact-link { font-family:var(--font-display); font-size:clamp(14px,1.6vw,18px); color:var(--text); display:inline-flex; align-items:center; gap:10px; line-height:1.4; transition:color 150ms; margin-bottom:10px; }
+    .contact-status { margin:16px 0 0; font-family:var(--font-body); font-size:14px; line-height:1.5; color:var(--text-secondary); }
+    .contact-status[hidden] { display:none; }
+    .contact-status.is-error { color:#EF4444; }
+    .contact-status.is-success { color:var(--text); }
     [data-theme="dark"] .form-input:focus { box-shadow:0 0 0 3px rgba(250,250,250,.06); }
     textarea.form-input { height:auto; min-height:140px; padding:14px 16px; resize:vertical; line-height:1.6; }
     .lightbox { position:fixed; inset:0; background:rgba(0,0,0,.88); z-index:999; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity 250ms; padding:24px; }
@@ -798,7 +802,7 @@
   <script src="pixel-icons.js?v=quote"></script>
   <script src="projects-store.js?v=cupbrd"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-  <script src="pixel-loading.js?v=book"></script>
+  <script src="pixel-loading.js?v=contact"></script>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -1588,6 +1592,7 @@
           <textarea id="f-msg" name="message" class="form-input" placeholder="Tell me about your project..."></textarea>
         </div>
         <button type="submit" id="contact-submit" class="btn btn-primary btn-block" disabled>Send message</button>
+        <p id="contact-status" class="contact-status" role="status" aria-live="polite" hidden></p>
       </form>
       <div>
         <div style="margin-bottom:40px;">
