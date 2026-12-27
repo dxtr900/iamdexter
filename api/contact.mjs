@@ -1,5 +1,6 @@
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const DEFAULT_TO = 'tristan@iamdexter.com';
+const DEFAULT_FROM = 'hello@iamdexter.com';
 const MAX_BODY_BYTES = 16_384;
 const LIMITS = { name: 200, email: 254, message: 5000 };
 
@@ -32,10 +33,10 @@ async function handlePost(request) {
   }
 
   const apiKey = process.env.RESEND_API_KEY || '';
-  const from = process.env.CONTACT_FROM_EMAIL || '';
+  const from = process.env.CONTACT_FROM_EMAIL || DEFAULT_FROM;
   const to = process.env.CONTACT_TO_EMAIL || DEFAULT_TO;
 
-  if (!apiKey || !from) {
+  if (!apiKey) {
     console.error('contact delivery is not configured');
     return json({ ok: false, error: 'unavailable' }, 503);
   }
